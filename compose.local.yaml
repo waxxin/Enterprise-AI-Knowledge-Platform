@@ -1,0 +1,56 @@
+# 本地演示环境：仅 PostgreSQL + Qdrant（16GB 内存方案）
+# FastAPI / React 在宿主机运行，不进容器；不启动 Redis / Celery / MinIO。
+# 用法: docker compose -f compose.local.yaml up -d
+name: ekmp-local
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    <<: *restart
+    environment:
+      POSTGRES_USER: ekmp
+      POSTGRES_PASSWORD: ekmp
+      POSTGRES_DB: ekmp
+    # 16GB 内存方案：shared_buffers 256MB、连接数 50（默认 128MB / 100 不合适）
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - max_connections=50
+    # 仅绑定本机回环地址，不对局域网/公网暴露
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata_local:/var/lib/postgresql/data
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ekmp -d ekmp"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    <<: *restart
+    environment:
+      # 演示数据量 <1 万点，payload 落盘以降低常驻内存
+      QDRANT__STORAGE__ON_DISK_PAYLOAD: "true"
+    ports:
+      - "127.0.0.1:6333:6333"
+      - "127.0.0.1:6334:6334"
+    volumes:
+      - qdrantdata_local:/qdrant/storage
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':<(/dev/tcp/127.0.0.1/6333)' || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata_local:
+  qdrantdata_local:
