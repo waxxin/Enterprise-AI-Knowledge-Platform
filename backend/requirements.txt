@@ -1,0 +1,42 @@
+# Web framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# Database
+SQLAlchemy==2.0.36
+alembic==1.14.0
+psycopg[binary]==3.2.3          # PostgreSQL driver (production)
+pymysql==1.1.1                  # MySQL 知识源驱动
+pydantic==2.10.4
+pydantic-settings==2.7.0
+email-validator==2.2.0
+
+# Cache
+redis==5.2.1
+
+# Auth
+python-jose[cryptography]==3.3.0
+passlib==1.7.4
+bcrypt==4.0.1
+python-multipart==0.0.20
+
+# Async tasks (enabled in phase 4)
+celery==5.4.0
+
+# Object storage (enabled in phase 4)
+minio==7.2.12
+
+# Vector database (enabled in phase 4)
+qdrant-client==1.12.1
+
+# HTTP client
+httpx==0.28.1
+
+# Document parsing
+pymupdf==1.24.14
+python-docx==1.1.2
+openpyxl==3.1.5
+python-pptx==1.0.2
+
+# Testing
+pytest==8.3.4
